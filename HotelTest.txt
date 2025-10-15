@@ -1,0 +1,48 @@
+
+public class HotelTest {
+    public static void main(String[] args) {
+
+        EconomyRoom economy = new EconomyRoom(131, 2500.0);
+        StradurchRoom stradurch = new StradurchRoom(201, 3000.0);
+        LuxRoom lux = new LuxRoom(301, 5000.0);
+        UltraLuxRoom ultraLux = new UltraLuxRoom(401, 10000.0);
+
+        HotelService<EconomyRoom> economyService = new HotelService<>();
+        HotelService<StradurchRoom> stradurchService = new HotelService<>();
+        HotelService<LuxRoom> luxService = new HotelService<>();
+        HotelService<UltraLuxRoom> ultraLuxService = new HotelService<>();
+
+        HotelService<Room> universalService = new HotelService<>();
+
+        System.out.println("=== Тестирование сервиса для EconomyRoom ===");
+        testRoomService(economyService, economy);
+
+        System.out.println("\n=== Тестирование сервиса для StradurchRoom ===");
+        testRoomService(stradurchService, stradurch);
+
+        System.out.println("\n=== Тестирование универсального сервиса ===");
+        universalService.book(lux);
+        universalService.clean(lux);
+        universalService.free(lux);
+
+     
+        System.out.println("\n=== Тестирование ошибки при двойном бронировании ===");
+        try {
+            ultraLuxService.book(ultraLux);
+            ultraLuxService.book(ultraLux); // Должно вызвать исключение
+        } catch (RoomAlreadyBookedException e) {
+            System.out.println("Ошибка перехвачена: " + e.getMessage());
+        }
+    }
+
+    private static <T extends Room> void testRoomService(HotelService<T> service, T room) {
+        System.out.println("Тестируем: " + room);
+
+        service.clean(room);
+        service.book(room);
+        System.out.println("Забронирована?: " + room.isBooked());
+
+        service.free(room);
+        System.out.println("Забронирована после освобождения?: " + room.isBooked());
+    }
+}

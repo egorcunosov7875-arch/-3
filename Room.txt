@@ -1,0 +1,113 @@
+abstract class Room {
+    private int roomNumber;
+    private int maxPeople;
+    private double pricePerDay;
+    private boolean isBooked;
+
+    public Room(int roomNumber, int maxPeople, double pricePerDay) {
+        this.roomNumber = roomNumber;
+        this.maxPeople = maxPeople;
+        this.pricePerDay = pricePerDay;
+        this.isBooked = false;
+    }
+
+    public Room(int roomNumber, double pricePerDay) {
+        this(roomNumber, (int)(Math.random() * 3) + 1, pricePerDay); // Случайное количество человек от 1 до 3
+    }
+
+    public int getRoomNumber() { return roomNumber; }
+    public int getMaxPeople() { return maxPeople; }
+    public double getPricePerDay() { return pricePerDay; }
+    public boolean isBooked() { return isBooked; }
+    public void setBooked(boolean booked) { isBooked = booked; }
+
+    @Override
+    public String toString() {
+        return "Комната №" + roomNumber + " (макс. " + maxPeople + " чел., " + pricePerDay + " руб./день)";
+    }
+}
+
+class EconomyRoom extends Room {
+    public EconomyRoom(int roomNumber, int maxPeople, double pricePerDay) {
+        super(roomNumber, maxPeople, pricePerDay);
+    }
+
+    public EconomyRoom(int roomNumber, double pricePerDay) {
+        super(roomNumber, pricePerDay);
+    }
+}
+
+abstract class ProlRoom extends Room {
+    public ProlRoom(int roomNumber, int maxPeople, double pricePerDay) {
+        super(roomNumber, maxPeople, pricePerDay);
+    }
+
+    public ProlRoom(int roomNumber, double pricePerDay) {
+        super(roomNumber, pricePerDay);
+    }
+}
+
+class StradurchRoom extends ProlRoom {
+    public StradurchRoom(int roomNumber, int maxPeople, double pricePerDay) {
+        super(roomNumber, maxPeople, pricePerDay);
+    }
+
+    public StradurchRoom(int roomNumber, double pricePerDay) {
+        super(roomNumber, pricePerDay);
+    }
+}
+
+class LuxRoom extends Room {
+    public LuxRoom(int roomNumber, int maxPeople, double pricePerDay) {
+        super(roomNumber, maxPeople, pricePerDay);
+    }
+
+    public LuxRoom(int roomNumber, double pricePerDay) {
+        super(roomNumber, pricePerDay);
+    }
+}
+
+class UltraLuxRoom extends Room {
+    public UltraLuxRoom(int roomNumber, int maxPeople, double pricePerDay) {
+        super(roomNumber, maxPeople, pricePerDay);
+    }
+
+    public UltraLuxRoom(int roomNumber, double pricePerDay) {
+        super(roomNumber, pricePerDay);
+    }
+}
+
+interface RoomService<T extends Room> {
+    void clean(T room);      // очистить комнату
+    void book(T room);       // забронировать комнату
+    void free(T room);       // освободить комнату
+}
+
+class RoomAlreadyBookedException extends RuntimeException {
+    public RoomAlreadyBookedException(String message) {
+        super(message);
+    }
+}
+
+class HotelService<T extends Room> implements RoomService<T> {
+
+    @Override
+    public void clean(T room) {
+        System.out.println("Комната №" + room.getRoomNumber() + " убрана");
+    }
+
+    @Override
+    public void book(T room) {
+        if (room.isBooked()) {
+            throw new RoomAlreadyBookedException("Комната №" + room.getRoomNumber() + " уже забронирована!");
+        }
+        room.setBooked(true);
+        System.out.println("Комната №" + room.getRoomNumber() + " забронирована");
+    }
+
+    @Override
+    public void free(T room) {
+        room.setBooked(false);
+        System.out.println("Комната №" + room.getRoomNumber() + " освобождена");
+    }
+}
